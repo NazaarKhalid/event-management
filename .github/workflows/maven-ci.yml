@@ -1,0 +1,41 @@
+name: Java Maven CI
+
+# Requirement (d): runs automatically on every push and pull request to main.
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      # Each step must pass before the next one runs. A compile error here means
+      # the tests never execute and the pipeline is marked failed.
+      - name: Compile
+        run: mvn clean compile
+
+      - name: Run JUnit tests
+        run: mvn test
+
+      - name: Package
+        run: mvn package
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
