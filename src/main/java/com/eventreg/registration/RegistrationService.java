@@ -10,6 +10,7 @@ import com.eventreg.session.SessionManager;
 import java.time.LocalDateTime;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Logger;
+import java.time.ZoneId;
 
 /**
  * Requirement (a): the participant registration module. It coordinates the
@@ -72,16 +73,14 @@ public class RegistrationService {
             return RegistrationStatus.SESSION_FULL;
         }
 
-        RegistrationRecord record = buildRecord(request);
+        RegistrationRecord registration = buildRecord(request);
 
-        if (!repository.saveIfAbsent(record)) {
-            // Lost a race against an identical request. Hand the seat back so it
-            // can be used by somebody else.
+        if (!repository.saveIfAbsent(registration)) {
             session.releaseSeat();
             return RegistrationStatus.DUPLICATE;
         }
 
-        LOGGER.info(() -> "Registration confirmed: " + record.registrationId());
+        LOGGER.info(() -> "Registration confirmed: " + registration.registrationId());
         return RegistrationStatus.CONFIRMED;
     }
 
@@ -98,8 +97,8 @@ public class RegistrationService {
                 request.participantId(),
                 request.participantName(),
                 request.sessionId(),
-                LocalDateTime.now());
-    }
+                LocalDateTime.now(ZoneId.systemDefault()));
+            }
 
     /** Used by the asynchronous pipeline to build a readable confirmation line. */
     public String sessionTitle(String sessionId) {
