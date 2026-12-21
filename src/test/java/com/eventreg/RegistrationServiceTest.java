@@ -7,6 +7,7 @@ import com.eventreg.registration.RegistrationService;
 import com.eventreg.session.SessionManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Disabled;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -60,7 +61,6 @@ class RegistrationServiceTest {
     }
 
     // ----- duplicate registration (the feature built with TDD) -----
-
     @Test
     void shouldRejectDuplicateRegistration() {
         RegistrationRequest request = new RegistrationRequest("P1", "Ali", "S1");
@@ -68,7 +68,6 @@ class RegistrationServiceTest {
 
         assertEquals(RegistrationStatus.DUPLICATE, service.register(request));
     }
-
     @Test
     void shouldNotStoreASecondRecordForADuplicate() {
         RegistrationRequest request = new RegistrationRequest("P1", "Ali", "S1");
@@ -77,7 +76,6 @@ class RegistrationServiceTest {
 
         assertEquals(1, repository.count());
     }
-
     @Test
     void shouldNotConsumeASeatForADuplicate() {
         RegistrationRequest request = new RegistrationRequest("P1", "Ali", "S1");

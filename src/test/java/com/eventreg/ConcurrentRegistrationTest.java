@@ -14,6 +14,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.Disabled;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -61,7 +62,6 @@ class ConcurrentRegistrationTest {
         assertEquals(capacity, repository.count(), "stored records must match confirmations");
         assertEquals(0, sessionManager.find("S1").availableSeats());
     }
-
     @Test
     void shouldRegisterDuplicateParticipantOnlyOnceUnderConcurrentLoad() throws Exception {
         SessionManager sessionManager = new SessionManager();
