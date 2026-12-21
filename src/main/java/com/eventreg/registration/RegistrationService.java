@@ -50,30 +50,38 @@ public class RegistrationService {
      * stale by the time we get to step 4, so the repository has the final say
      * and we roll back the seat rather than leaking it.
      */
-        public RegistrationStatus register(RegistrationRequest request) {
+    public RegistrationStatus register(RegistrationRequest request) {
+        // Fail fast: a null request is a programming error, not a business outcome.
         if (request == null) {
             throw new IllegalArgumentException("Registration request cannot be null.");
         }
 
         Session session = sessionManager.find(request.sessionId());
         if (session == null) {
+            LOGGER.warning(() -> "Unknown session: " + request.sessionId());
             return RegistrationStatus.UNKNOWN_SESSION;
         }
 
-        if (repository.exists(request.participantId(), request.sessionId())) {
+        if (isDuplicate(request)) {
+            LOGGER.info(() -> "Duplicate registration rejected: " + request.participantId());
             return RegistrationStatus.DUPLICATE;
         }
 
         if (!session.reserveSeat()) {
+            LOGGER.info(() -> "Session full, rejected: " + request.participantId());
             return RegistrationStatus.SESSION_FULL;
         }
 
         RegistrationRecord record = buildRecord(request);
+
         if (!repository.saveIfAbsent(record)) {
+            // Lost a race against an identical request. Hand the seat back so it
+            // can be used by somebody else.
             session.releaseSeat();
             return RegistrationStatus.DUPLICATE;
         }
 
+        LOGGER.info(() -> "Registration confirmed: " + record.registrationId());
         return RegistrationStatus.CONFIRMED;
     }
 
